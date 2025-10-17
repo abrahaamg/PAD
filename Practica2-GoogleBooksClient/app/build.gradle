@@ -1,0 +1,50 @@
+// APLICAR EL PLUGIN DE ANDROID - ESTA ES LA PARTE MÁS IMPORTANTE
+plugins {
+    id 'com.android.application' // <-- ESTA LÍNEA ES CRUCIAL
+}
+
+android {
+    namespace 'es.ucm.fdi.pad.googlebooksclient'
+    compileSdk 36 // o 34, como prefieras
+
+    defaultConfig {
+        applicationId "es.ucm.fdi.pad.googlebooksclient"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        //PARA TENER SEGURIDAD CON LA CLAVE API
+        Properties properties = new Properties()
+        if (rootProject.file("local.properties").exists()) {
+            properties.load(rootProject.file("local.properties").newDataInputStream())
+        }
+        def apiKey = properties.getProperty('GOOGLE_BOOKS_API_KEY', '""')
+        buildConfigField("String", "GOOGLE_BOOKS_API_KEY", "\"${apiKey}\"") // <-- DENTRO DE defaultConfig
+    }
+
+    buildFeatures {
+        buildConfig = true // <-- ESTA LÍNEA ES NECESARIA PARA GENERAR BuildConfig
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.activity
+    implementation libs.constraintlayout
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+}
